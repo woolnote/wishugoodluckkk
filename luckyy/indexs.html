@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>貓貓每日驚喜 ✨</title>
+    <style id="dynamic-style">
+        /* 基礎樣式 */
+        body {
+            font-family: "PingFang TC", "Microsoft JhengHei", sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            transition: all 0.5s ease;
+        }
+        .photo-frame { position: absolute; background: white; padding: 10px 10px 35px 10px; z-index: 1; transition: 0.5s; }
+        .photo-frame img { width: 150px; height: auto; display: block; }
+        .p1 { top: 5%; left: 5%; transform: rotate(-10deg); }
+        .p2 { bottom: 8%; left: 3%; transform: rotate(15deg); }
+        .p3 { top: 8%; right: 5%; transform: rotate(12deg); }
+        .p4 { bottom: 5%; right: 4%; transform: rotate(-10deg); }
+        .p5 { top: 40%; left: 1%; transform: rotate(-5deg); }
+        .main-card { padding: 50px; border-radius: 40px; width: 420px; text-align: center; z-index: 10; transition: 0.5s; position: relative; }
+        .item-row { display: flex; align-items: center; margin: 18px 0; padding: 15px 25px; border-radius: 20px; border: 3px solid rgba(0,0,0,0.1); }
+        .tag { font-size: 0.9rem; padding: 5px 12px; border-radius: 10px; margin-right: 20px; color: white; font-weight: bold; }
+        .val { font-size: 1.3rem; font-weight: 900; }
+        .deco-sticker { position: absolute; font-size: 45px; z-index: 5; pointer-events: none; }
+    </style>
+</head>
+<body id="bg">
+
+    <div class="photo-frame p1"><img src="sticker.webp"></div>
+    <div class="photo-frame p2"><img src="sticke1r.webp"></div>
+    <div class="photo-frame p3"><img src="sticke2r.webp"></div>
+    <div class="photo-frame p4"><img src="stick3er.webp"></div>
+    <div class="photo-frame p5"><img src="stick23er.webp"></div>
+
+    <div id="stickers-container"></div>
+
+    <div class="main-card" id="card">
+        <h1 id="title">今日幸運指南 ✨</h1>
+        <div id="date-display" style="font-weight: bold; margin-bottom: 30px;"></div>
+        <div class="item-row"><span class="tag" id="t1">幸運色</span><span class="val" id="color-val"></span></div>
+        <div class="item-row"><span class="tag" id="t2">幸運小物</span><span class="val" id="item-val"></span></div>
+        <div class="item-row"><span class="tag" id="t3">推薦穿搭</span><span class="val" id="outfit-val"></span></div>
+        <div id="footer-text" style="margin-top: 30px; font-weight: bold;"></div>
+    </div>
+
+    <script>
+        const day = new Date().getDay(); // 0 是週日
+
+        const styles = [
+            // 風格 0: 霓虹賽博 (週一, 週四)
+            {
+                bg: "#000", cardBg: "#111", border: "#39FF14", shadow: "#00F3FF", text: "#39FF14",
+                stickers: ["👾", "⚡️", "🛸", "💾", "📡"], footer: "READY PLAYER ONE 🎮"
+            },
+            // 風格 1: 芭比派對 (週二, 週五)
+            {
+                bg: "#FFF9FC", cardBg: "#fff", border: "#FF007F", shadow: "#FFEA00", text: "#FF007F",
+                stickers: ["💖", "💄", "💅", "🍭", "🎀"], footer: "YOU ARE THE QUEEN 👑"
+            },
+            // 風格 2: 多巴胺撞色 (週三, 週六, 週日)
+            {
+                bg: "#FFEA00", cardBg: "#fff", border: "#0051FF", shadow: "#FF5E00", text: "#0051FF",
+                stickers: ["🌈", "🎈", "🐥", "🍊", "🎾"], footer: "STAY BRIGHT TODAY ☀️"
+            }
+        ];
+
+        // 決定今天要用哪種風格
+        let currentStyle;
+        if (day === 1 || day === 4) currentStyle = styles[0];
+        else if (day === 2 || day === 5) currentStyle = styles[1];
+        else currentStyle = styles[2];
+
+        // 套用風格
+        document.body.style.backgroundColor = currentStyle.bg;
+        const card = document.getElementById('card');
+        card.style.backgroundColor = currentStyle.cardBg;
+        card.style.border = `5px solid ${currentStyle.border}`;
+        card.style.boxShadow = `15px 15px 0px ${currentStyle.shadow}`;
+        card.style.color = currentStyle.text;
+
+        document.getElementById('t1').style.backgroundColor = currentStyle.border;
+        document.getElementById('t2').style.backgroundColor = currentStyle.shadow;
+        document.getElementById('t3').style.backgroundColor = currentStyle.text;
+        document.getElementById('footer-text').innerText = currentStyle.footer;
+
+        // 生成裝飾貼紙
+        const container = document.getElementById('stickers-container');
+        currentStyle.stickers.forEach(s => {
+            const el = document.createElement('div');
+            el.className = 'deco-sticker';
+            el.innerText = s;
+            el.style.top = Math.random() * 80 + '%';
+            el.style.left = Math.random() * 80 + '%';
+            container.appendChild(el);
+        });
+
+        // 隨機內容邏輯
+        const luckyData = {
+            colors: ["閃耀金", "烈焰紅", "極光綠", "宇宙黑", "迷幻紫"],
+            items: ["藍芽耳機", "能量飲料", "貓罐頭", "限定貼紙", "時尚墨鏡"],
+            outfits: ["皮革外套", "寬鬆連帽衫", "工裝褲搭配靴子", "潮流運動鞋"]
+        };
+        const seed = new Date().getDate();
+        document.getElementById('date-display').innerText = new Date().toLocaleDateString();
+        document.getElementById('color-val').innerText = luckyData.colors[seed % 5];
+        document.getElementById('item-val').innerText = luckyData.items[(seed*2) % 5];
+        document.getElementById('outfit-val').innerText = luckyData.outfits[(seed*3) % 4];
+    </script>
+</body>
+</html>
